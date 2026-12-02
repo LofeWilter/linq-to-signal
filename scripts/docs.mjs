@@ -13,6 +13,9 @@
 //   core/from.ts                 the JSDoc of each `Query` member, copied from its operator,
 //                                with the examples rewritten from `pipe(...)` to `from(...)` form
 //   dist/docs/operators.json     everything the docs site needs (write mode only)
+//
+// `from` and `querySignal` (the Sources category) carry the same tags. They have no pipeable
+// form and no `Query` member, so their examples and signatures are listed as the fluent ones.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +33,7 @@ const differencesFile = path.join(root, 'docs/LINQ-DIFFERENCES.md');
 const jsonFile = path.join(root, 'dist/docs/operators.json');
 
 const CATEGORIES = [
+  'Sources',
   'Filtering',
   'Projection',
   'Partitioning',
@@ -43,6 +47,12 @@ const CATEGORIES = [
   'Joins',
   'Concatenation',
   'Conversion',
+];
+
+/** Functions that start a query, documented like operators, under the Sources category. */
+const SOURCES = [
+  ['from', path.join(lib, 'core/from.ts')],
+  ['querySignal', path.join(lib, 'core/query-signal.ts')],
 ];
 
 /** Fluent-only operators are listed right after this one. */
@@ -140,6 +150,32 @@ function readOperators() {
     }
   }
   return operators;
+}
+
+/** `from` and `querySignal`: one entry each, shaped like a fluent-only operator. */
+function readSources() {
+  return SOURCES.flatMap(([name, file]) => {
+    const sf = parse(file);
+    const decls = sf.statements.filter(
+      (node) => ts.isFunctionDeclaration(node) && node.name?.text === name,
+    );
+    const entry = decls.length ? readDoc(decls[0], sf, name, rel(file)) : undefined;
+    if (!decls.length) errors.push(`${rel(file)}: no function \`${name}\``);
+    if (!entry) return [];
+    if (entry.category !== 'Sources')
+      errors.push(`${rel(file)}: \`${name}\` must be @category Sources`);
+    const overloads = decls.filter((d) => !d.body);
+    return [
+      {
+        ...entry,
+        signatures: [],
+        examples: [],
+        fluent: (overloads.length ? overloads : decls).map((d) => signature(d, sf)),
+        fluentExamples: entry.examples,
+        fluentOnly: false,
+      },
+    ];
+  });
 }
 
 /** `Query` / `OrderedQuery` members, grouped by name, in declaration order. */
@@ -284,7 +320,8 @@ function syncFrom(operators) {
 
 function differences(operators) {
   const lines = [];
-  for (const category of CATEGORIES) {
+  // Sources differ in ways the "Everywhere" table of the template already describes.
+  for (const category of CATEGORIES.filter((c) => c !== 'Sources')) {
     const groups = [];
     for (const op of operators.filter((o) => o.category === category && o.differences.length)) {
       const key = op.differences.join('\n');
@@ -319,6 +356,7 @@ const operators = readOperators();
 const { text: fromText, fluentOnly } = syncFrom(operators);
 const at = operators.findIndex((o) => o.name === FLUENT_ONLY_AFTER);
 operators.splice(at + 1, 0, ...fluentOnly);
+operators.unshift(...readSources());
 
 const outputs = [
   [fromFile, await format(fromText, fromFile)],
@@ -340,7 +378,9 @@ if (check) {
     );
     process.exit(1);
   }
-  console.log(`docs: ${operators.length} operators documented, generated files up to date.`);
+  console.log(
+    `docs: ${operators.length - SOURCES.length} operators and ${SOURCES.length} sources documented, generated files up to date.`,
+  );
 } else {
   for (const [file, text] of stale) fs.writeFileSync(file, text);
   const json = operators.map(({ raw: _raw, ...o }) => ({
@@ -355,6 +395,6 @@ if (check) {
   );
   const changed = stale.map(([f]) => rel(f));
   console.log(
-    `docs: ${operators.length} operators; ${changed.length ? `updated ${changed.join(', ')}` : 'no changes'}; wrote ${rel(jsonFile)}.`,
+    `docs: ${operators.length - SOURCES.length} operators and ${SOURCES.length} sources; ${changed.length ? `updated ${changed.join(', ')}` : 'no changes'}; wrote ${rel(jsonFile)}.`,
   );
 }

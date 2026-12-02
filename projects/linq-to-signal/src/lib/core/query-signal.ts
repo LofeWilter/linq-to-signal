@@ -34,12 +34,28 @@ export interface QuerySignalOptions {
  * Writes use shallow array equality: setting an array with the same elements in the same
  * order does not notify anything.
  *
+ * @category Sources
+ * @linq List<T>
+ * @linqDiff Every write replaces the array: `push`, `set` and `update` give the signal a new
+ * array, where `List<T>.Add` changes the list in place. Changing the array itself (for example
+ * `todos().push(x)`) is not seen by anything.
+ * @linqDiff There is no `Remove` or `Insert`: use `update`, for example
+ * `todos.update((xs) => xs.filter((t) => t.id !== id))`.
+ *
  * @example
  * readonly todos = querySignal<Todo>([]);
  * readonly open = this.todos.where((t) => !t.done); // read-only
  *
  * add(todo: Todo) {
  *   this.todos.push(todo);
+ * }
+ *
+ * @example
+ * readonly selected = querySignal<number>([]);
+ * readonly hasSelection = this.selected.any();
+ *
+ * clear() {
+ *   this.selected.set([]);
  * }
  */
 export function querySignal<T>(

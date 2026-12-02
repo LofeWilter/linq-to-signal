@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { site } from '../data';
+import { operatorsOnly, site } from '../data';
 import { caretOffset } from '../playground/caret';
 import { applyCompletion, buildSuggestions, completionAt } from '../playground/completion';
 import type { Completion, Suggestion } from '../playground/completion';
@@ -39,7 +39,7 @@ interface SavedState {
 }
 
 const TIMEOUT_MS = 1500;
-const SUGGESTIONS = buildSuggestions(site.operators);
+const SUGGESTIONS = buildSuggestions(operatorsOnly);
 const POPUP_WIDTH = 340;
 const DEBOUNCE_MS = 250;
 
@@ -66,7 +66,7 @@ export class Playground {
   protected readonly groups = site.categories
     .map((category) => ({
       category,
-      operators: site.operators.filter((o) => o.category === category),
+      operators: operatorsOnly.filter((o) => o.category === category),
     }))
     .filter((g) => g.operators.length);
 

@@ -815,14 +815,27 @@ const EMPTY: readonly never[] = Object.freeze([]);
  * owns, never to the caller's signal. To create array state and query it in one step, use
  * `querySignal()`.
  *
+ * @category Sources
+ * @linq IEnumerable<T>
+ * @linqDiff A `Map` or a plain object is queried as `{ key, value }` entries, like a .NET
+ * `Dictionary` is a sequence of `KeyValuePair`. Object keys are strings (`Object.entries`).
+ * @linqDiff A resource is read as an empty sequence while it has no value (loading, or failed),
+ * and the query carries `isLoading()`, `error()` and `hasValue()`. This is not part of LINQ.
+ *
  * @example
  * readonly adults = from(this.users).where((u) => u.age >= 18).orderBy((u) => u.name);
+ *
+ * @example
  * readonly todos = httpResource<Todo[]>(() => `/api/users/${this.userId()}/todos`);
  * readonly open = from(this.todos).where((t) => !t.completed);
+ * readonly shown = from(this.todos, { keepPrevious: true }).where((t) => !t.completed);
+ *
+ * @example
  * readonly expensive = from(this.prices).where((e) => e.value > 10).select((e) => e.key);
+ *
+ * @example
  * readonly page = httpResource<{ items: Todo[]; total: number }>(() => '/api/todos');
  * readonly titles = from(this.page, (p) => p.items).select((t) => t.title);
- * readonly shown = from(this.todos, { keepPrevious: true }).where((t) => !t.completed);
  */
 export function from<T>(source: QuerySource<T> | SetSource<T>, options?: FromOptions): Query<T>;
 export function from<K, V>(source: MapSource<K, V>, options?: FromOptions): Query<KeyValue<K, V>>;

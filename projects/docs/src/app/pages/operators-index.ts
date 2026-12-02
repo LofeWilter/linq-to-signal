@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { site } from '../data';
+import { operatorsOnly, site, SOURCES } from '../data';
 import { usePageMeta } from '../shared/page-meta';
 import { TrustedHtml } from '../shared/trusted-html';
 
@@ -12,9 +12,12 @@ import { TrustedHtml } from '../shared/trusted-html';
       <p class="eyebrow">Reference</p>
       <h1 class="t-h1 page__title">Operators</h1>
       <p class="lead">
-        {{ count }} operators in {{ groups.length }} categories. Most are both a method on a query
-        (<code class="lts-inline-code">from(source).where(...)</code>) and a pipeable function
-        (<code class="lts-inline-code">pipe(source, where(...))</code>).
+        {{ count }} operators in {{ categoryCount }} categories, plus
+        <a class="lts-link" routerLink="/operators/from">from</a> and
+        <a class="lts-link" routerLink="/operators/querySignal">querySignal</a>, which start a
+        query. Most operators are both a method on a query (<code class="lts-inline-code"
+          >from(source).where(...)</code
+        >) and a pipeable function (<code class="lts-inline-code">pipe(source, where(...))</code>).
         <code class="lts-inline-code">thenBy</code> and
         <code class="lts-inline-code">thenByDescending</code> are methods only;
         <code class="lts-inline-code">sortBy</code> is their pipeable form.
@@ -51,7 +54,7 @@ import { TrustedHtml } from '../shared/trusted-html';
   `,
 })
 export class OperatorsIndex {
-  protected readonly count = site.operators.length;
+  protected readonly count = operatorsOnly.length;
   protected readonly groups = site.categories
     .map((category) => ({
       category,
@@ -59,6 +62,7 @@ export class OperatorsIndex {
       operators: site.operators.filter((o) => o.category === category),
     }))
     .filter((g) => g.operators.length);
+  protected readonly categoryCount = this.groups.filter((g) => g.category !== SOURCES).length;
 
   constructor() {
     usePageMeta()(

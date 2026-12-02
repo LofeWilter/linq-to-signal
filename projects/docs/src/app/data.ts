@@ -46,3 +46,9 @@ export interface SiteData {
 }
 
 export const site = data as SiteData;
+
+/** The category of `from` and `querySignal`: documented like operators, but they start a query. */
+export const SOURCES = 'Sources';
+
+/** Every operator, without the sources. */
+export const operatorsOnly = site.operators.filter((o) => o.category !== SOURCES);

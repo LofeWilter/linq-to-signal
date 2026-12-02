@@ -229,14 +229,17 @@ function readDiagramCode() {
 }
 
 const diagramCode = readDiagramCode();
-const missingDiagrams = operators.filter((o) => !diagramCode.has(o.name)).map((o) => o.name);
+// Sources (from, querySignal) start a query: there is nothing to draw.
+const missingDiagrams = operators
+  .filter((o) => o.category !== 'Sources' && !diagramCode.has(o.name))
+  .map((o) => o.name);
 if (missingDiagrams.length) {
   console.error(`site: no diagram in diagrams/specs.ts for: ${missingDiagrams.join(', ')}`);
   process.exit(1);
 }
 
 const siteOperators = operators.map((o) => ({
-  diagramCodeHtml: codeBlock(diagramCode.get(o.name)),
+  diagramCodeHtml: diagramCode.has(o.name) ? codeBlock(diagramCode.get(o.name)) : '',
   name: o.name,
   category: o.category,
   linq: o.linq,

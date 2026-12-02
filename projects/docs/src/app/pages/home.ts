@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { site } from '../data';
+import { operatorsOnly, site } from '../data';
 import { usePageMeta } from '../shared/page-meta';
 import { TrustedHtml } from '../shared/trusted-html';
 
@@ -11,7 +11,7 @@ import { TrustedHtml } from '../shared/trusted-html';
 })
 export class Home {
   protected readonly code = site.home;
-  protected readonly count = site.operators.length;
+  protected readonly count = operatorsOnly.length;
   protected readonly categories = site.categories
     .map((category) => ({
       category,
