@@ -1,0 +1,62 @@
+<a class="skip-link" href="#main" (click)="skipToContent($event)">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <button
+      class="lts-button lts-button--icon menu-button"
+      type="button"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="sidebar"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      <span aria-hidden="true">{{ menuOpen() ? '×' : '≡' }}</span>
+      <span class="visually-hidden">Menu</span>
+    </button>
+    <a class="wordmark" routerLink="/">linq-to-signal</a>
+    <nav class="site-nav" aria-label="Main">
+      <a routerLink="/guide/getting-started" routerLinkActive="is-active">Guide</a>
+      <a routerLink="/operators" routerLinkActive="is-active">Operators</a>
+      <a routerLink="/differences" routerLinkActive="is-active">Differences</a>
+      <a routerLink="/playground" routerLinkActive="is-active">Playground</a>
+    </nav>
+    <a
+      class="site-header__github"
+      href="https://github.com/LofeWilter/linq-to-signal"
+      target="_blank"
+      rel="noopener"
+      >GitHub</a
+    >
+    <button class="lts-button theme-toggle" type="button" (click)="theme.toggle()">
+      {{ theme.theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
+    </button>
+  </div>
+</header>
+
+<div class="site-body">
+  <nav id="sidebar" class="sidebar" [class.is-open]="menuOpen()" aria-label="Documentation">
+    <div class="sidebar__group">
+      <p class="sidebar__label">Guide</p>
+      @for (page of guide; track page.slug) {
+        <a [routerLink]="['/guide', page.slug]" routerLinkActive="is-active">{{ page.title }}</a>
+      }
+      <a routerLink="/differences" routerLinkActive="is-active">Differences from .NET</a>
+      <a routerLink="/playground" routerLinkActive="is-active">Playground</a>
+    </div>
+    @for (group of groups; track group.category) {
+      <div class="sidebar__group">
+        <p class="sidebar__label">{{ group.category }}</p>
+        @for (op of group.operators; track op.name) {
+          <a
+            class="sidebar__op"
+            [routerLink]="['/operators', op.name]"
+            routerLinkActive="is-active"
+            >{{ op.name }}</a
+          >
+        }
+      </div>
+    }
+  </nav>
+
+  <main id="main" class="main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

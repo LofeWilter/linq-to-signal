@@ -1,0 +1,53 @@
+{
+  "name": "linq-to-signal-workspace",
+  "private": true,
+  "type": "module",
+  "description": "Workspace for the linq-to-signal library",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "ng-packagr -p projects/linq-to-signal/ng-package.json -c projects/linq-to-signal/tsconfig.lib.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "docs": "node scripts/docs.mjs",
+    "docs:check": "node scripts/docs.mjs --check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run docs:check && npm run typecheck && npm test && npm run build && npm run size",
+    "pack:dry": "npm run build && npm pack ./dist/linq-to-signal --dry-run",
+    "site:content": "node scripts/docs.mjs && node scripts/site-content.mjs",
+    "site:serve": "npm run site:content && ng serve docs",
+    "site:build": "npm run site:content && ng build docs",
+    "size": "node scripts/size.mjs"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/ssr": "^22.3.0",
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.14.0",
+    "marked": "^18.4.0",
+    "ng-packagr": "^22.3.0",
+    "prettier": "^3.10.1",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.73.0",
+    "vitest": "^5.1.1"
+  }
+}

@@ -1,0 +1,122 @@
+@if (op(); as op) {
+  <div class="page-grid">
+    <article class="page">
+      <p class="eyebrow">
+        <a class="lts-link" routerLink="/operators">Operators</a> · {{ op.category }}
+      </p>
+      <div class="op-head">
+        <h1 class="op-title">{{ op.name }}</h1>
+        <span class="lts-chip"
+          >LINQ · <code>{{ op.linq.join(', ') }}</code></span
+        >
+        @if (op.same) {
+          <span class="lts-chip lts-chip--same">Same as .NET</span>
+        } @else {
+          <span class="lts-chip lts-chip--differ">Differs from .NET</span>
+        }
+      </div>
+
+      <div class="prose" docsInternalLinks [innerHTML]="op.descriptionHtml | trusted"></div>
+
+      @if (diagram(); as spec) {
+        <section class="op-diagram" aria-label="Diagram">
+          <div class="op-diagram__code" [innerHTML]="op.diagramCodeHtml | trusted"></div>
+          @for (s of [spec]; track s.code) {
+            <docs-diagram [spec]="s" />
+          }
+          <p class="op-diagram__foot">
+            <a class="lts-link" routerLink="/playground" [fragment]="'op=' + op.name"
+              >Try {{ op.name }} in the playground →</a
+            >
+          </p>
+        </section>
+      }
+      @if (!op.same) {
+        <section class="op-block">
+          <h2 class="t-h3">Differences from .NET</h2>
+          <div class="notes" docsInternalLinks>
+            @for (d of op.differencesHtml; track $index) {
+              <div class="lts-note"><span [innerHTML]="d | trusted"></span></div>
+            }
+          </div>
+        </section>
+      }
+
+      <section class="op-block">
+        <div class="op-block__head">
+          <h2 class="t-h3">Examples</h2>
+          @if (!op.fluentOnly) {
+            <div class="segmented" role="group" aria-label="Code style">
+              <button
+                type="button"
+                [attr.aria-pressed]="form() === 'fluent'"
+                (click)="form.set('fluent')"
+              >
+                Fluent
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="form() === 'pipe'"
+                (click)="form.set('pipe')"
+              >
+                Pipeable
+              </button>
+            </div>
+          }
+        </div>
+        @for (e of examples(); track $index) {
+          <div [innerHTML]="e | trusted"></div>
+        }
+      </section>
+
+      <section class="op-block">
+        <h2 class="t-h3">Signatures</h2>
+        @for (s of signatures(); track $index) {
+          <div [innerHTML]="s | trusted"></div>
+        }
+        @if (op.fluentOnly) {
+          <p class="muted">
+            Only on the result of <code class="lts-inline-code">orderBy</code> /
+            <code class="lts-inline-code">orderByDescending</code>. Pipeable form:
+            <a class="lts-link" routerLink="/operators/sortBy">sortBy</a>.
+          </p>
+        }
+      </section>
+
+      <p class="muted source">
+        Source:
+        <a
+          class="lts-link"
+          [href]="'https://github.com/LofeWilter/linq-to-signal/blob/main/' + op.source"
+          target="_blank"
+          rel="noopener"
+          ><code class="lts-inline-code">{{ op.source }}</code></a
+        >
+      </p>
+
+      <nav class="pager" aria-label="Operators">
+        @if (previous(); as p) {
+          <a class="pager__link" [routerLink]="['/operators', p.name]"
+            ><span>Previous</span>{{ p.name }}</a
+          >
+        }
+        @if (next(); as n) {
+          <a class="pager__link pager__link--next" [routerLink]="['/operators', n.name]"
+            ><span>Next</span>{{ n.name }}</a
+          >
+        }
+      </nav>
+    </article>
+
+    @if (related().length) {
+      <aside class="toc" aria-label="Related operators">
+        <p class="sidebar__label">Also in {{ op.category }}</p>
+        @for (r of related(); track r.name) {
+          <a class="toc__op" [routerLink]="['/operators', r.name]">{{ r.name }}</a>
+        }
+      </aside>
+    }
+  </div>
+} @else {
+  <docs-not-found />
+}

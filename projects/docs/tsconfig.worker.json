@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/docs-worker",
+    "lib": ["ES2023", "WebWorker"],
+    "declaration": false,
+    "paths": { "linq-to-signal": ["../linq-to-signal/src/public-api.ts"] }
+  },
+  "include": ["src/**/*.worker.ts"]
+}

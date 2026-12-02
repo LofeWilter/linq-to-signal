@@ -1,0 +1,92 @@
+<div class="home">
+  <section class="hero">
+    <h1 class="t-display hero__title">LINQ for Angular signals</h1>
+    <p class="hero__lead">
+      Write queries the way you write them in C#, and get back cached, fine-grained signals. Same
+      names, same results, and every difference from
+      <code class="lts-inline-code">System.Linq</code>
+      written down.
+    </p>
+    <div class="actions">
+      <a class="lts-button lts-button--primary" routerLink="/guide/getting-started">Get started</a>
+      <a class="lts-button" routerLink="/operators">Browse {{ count }} operators</a>
+      <a class="lts-button" routerLink="/playground">Open the playground</a>
+    </div>
+  </section>
+
+  <section class="compare" aria-label="The same query in C# and in Angular">
+    <figure class="compare__side">
+      <figcaption class="sidebar__label">C# · System.Linq</figcaption>
+      <div [innerHTML]="code.csharp | trusted"></div>
+    </figure>
+    <figure class="compare__side">
+      <figcaption class="sidebar__label">Angular · linq-to-signal</figcaption>
+      <div [innerHTML]="code.typescript | trusted"></div>
+    </figure>
+  </section>
+
+  <section class="why">
+    <h2 class="t-h2">Why</h2>
+    <dl class="why__list">
+      <div>
+        <dt>Nothing new to learn</dt>
+        <dd>
+          Angular developers often write .NET too, and more and more code is reviewed rather than
+          written by hand, including code an assistant wrote. A query that reads like the LINQ you
+          already know takes seconds to review.
+        </dd>
+      </div>
+      <div>
+        <dt>Signals all the way down</dt>
+        <dd>
+          Every step is a cached <code class="lts-inline-code">computed</code>. Reading twice runs
+          nothing, a change re-runs only the steps after it, and a step whose result did not change
+          does not wake the ones below. Signals read inside a lambda are tracked for you.
+        </dd>
+      </div>
+      <div>
+        <dt>Works with resources</dt>
+        <dd>
+          Pass a <code class="lts-inline-code">resource()</code> or
+          <code class="lts-inline-code">httpResource()</code> straight to
+          <code class="lts-inline-code">from()</code>. A new request goes out only when the request
+          parameters change, and the query knows when it is loading or has failed.
+          <a class="lts-link" routerLink="/guide/resources">Resources and HTTP →</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Same results as .NET</dt>
+        <dd>
+          Same input, same result as <code class="lts-inline-code">System.Linq</code>. Where it
+          differs, it is mostly more forgiving: an empty
+          <code class="lts-inline-code">min</code> returns
+          <code class="lts-inline-code">undefined</code> instead of throwing,
+          <code class="lts-inline-code">null</code> keys work, and
+          <code class="lts-inline-code">take</code> accepts a signal. Each operator page says what
+          is different.
+          <a class="lts-link" routerLink="/differences">All differences →</a>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="install">
+    <h2 class="t-h2">Install</h2>
+    <div [innerHTML]="code.install | trusted"></div>
+    <p class="muted">
+      Needs <code class="lts-inline-code">&#64;angular/core</code> 20 or newer. No other
+      dependencies.
+    </p>
+  </section>
+
+  <section class="home-categories">
+    <h2 class="t-h2">Operators by category</h2>
+    <nav class="category-jump" aria-label="Operator categories">
+      @for (c of categories; track c.category) {
+        <a routerLink="/operators" [fragment]="c.id"
+          >{{ c.category }} <span>{{ c.count }}</span></a
+        >
+      }
+    </nav>
+  </section>
+</div>

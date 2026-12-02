@@ -1,0 +1,243 @@
+<article class="page page--wide pg">
+  <p class="eyebrow">Try it</p>
+  <h1 class="t-h1 page__title">Playground</h1>
+
+  <section class="pg-panel" aria-labelledby="pg-source">
+    <div class="pg-panel__head">
+      <h2 class="t-h3" id="pg-source">
+        <code class="lts-inline-code">source</code>
+        <span class="pg-count">{{ entries().length }} of {{ maxEntries }} items</span>
+      </h2>
+      <div class="segmented" role="group" aria-label="Source shape">
+        @for (s of shapes; track s.shape) {
+          <button
+            type="button"
+            [attr.aria-pressed]="shape() === s.shape"
+            (click)="setShape(s.shape)"
+          >
+            {{ s.label }}
+          </button>
+        }
+      </div>
+      <label class="pg-preset">
+        <span class="visually-hidden">Example data</span>
+        <select (change)="setPreset(input($event))">
+          @if (!preset()) {
+            <option value="" selected>Custom</option>
+          }
+          @for (p of presets; track p.name) {
+            <option [value]="p.name" [selected]="p.name === preset()">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <ol class="pg-entries">
+      @for (e of entries(); track e.id; let i = $index) {
+        <li class="pg-entry">
+          <span class="pg-entry__index" aria-hidden="true">{{ i }}</span>
+          @if (keyed()) {
+            <input
+              class="pg-entry__code pg-entry__key"
+              spellcheck="false"
+              [attr.aria-label]="'Key ' + i"
+              [value]="e.key ?? ''"
+              (input)="setKey(e.id, input($event))"
+            />
+            <span class="pg-entry__arrow" aria-hidden="true">{{
+              shape() === 'map' ? '=>' : ':'
+            }}</span>
+          }
+          <input
+            class="pg-entry__code"
+            spellcheck="false"
+            [attr.aria-label]="(keyed() ? 'Value ' : 'Item ') + i"
+            [value]="e.code"
+            (input)="setEntry(e.id, input($event))"
+          />
+          <button
+            class="lts-button lts-button--icon"
+            type="button"
+            [attr.aria-label]="'Remove item ' + i"
+            [disabled]="entries().length <= 1"
+            (click)="removeEntry(e.id)"
+          >
+            −
+          </button>
+        </li>
+      }
+    </ol>
+    <button
+      class="lts-button pg-add"
+      type="button"
+      [disabled]="entries().length >= maxEntries"
+      (click)="addEntry()"
+    >
+      + Add item
+    </button>
+    @if (sourceError(); as e) {
+      <div class="lts-note lts-note--error">
+        <strong>source:</strong><span>{{ e }}</span>
+      </div>
+    }
+    @if (usesOther()) {
+      <div class="pg-other">
+        <label class="lts-diagram__label" for="pg-other-code">other</label>
+        <input
+          class="pg-entry__code"
+          id="pg-other-code"
+          spellcheck="false"
+          [value]="other()"
+          (input)="other.set(input($event))"
+        />
+        <p class="muted">
+          A second array for joins and set operators. Objects compare by reference, so objects typed
+          here never equal the source's objects: use a
+          <code class="lts-inline-code">*By</code> operator or primitives.
+        </p>
+        @if (otherError(); as e) {
+          <div class="lts-note lts-note--error">
+            <strong>other:</strong><span>{{ e }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="pg-panel" aria-labelledby="pg-query">
+    <div class="pg-panel__head">
+      <h2 class="t-h3" id="pg-query">Query</h2>
+      <label class="pg-picker">
+        <span class="visually-hidden">Add an operator</span>
+        <select #picker (change)="insert(picker)">
+          <option value="" selected>Add operator…</option>
+          @for (g of groups; track g.category) {
+            <optgroup [label]="g.category">
+              @for (op of g.operators; track op.name) {
+                <option [value]="op.name">{{ op.name }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="pg-editor-wrap">
+      <textarea
+        #editor
+        class="pg-editor pg-editor--code"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-label="Query code"
+        aria-autocomplete="list"
+        aria-controls="pg-complete"
+        [attr.aria-activedescendant]="completion() ? 'pg-complete-' + active() : null"
+        rows="6"
+        [value]="code()"
+        (input)="edit($event)"
+        (keydown)="keydown($event)"
+        (keyup)="remember($event)"
+        (click)="remember($event); close()"
+        (select)="remember($event)"
+        (blur)="close()"
+      ></textarea>
+      @if (completion(); as c) {
+        <div class="pg-complete" [style.top.px]="popup().top" [style.left.px]="popup().left">
+          <ul class="pg-complete__list" id="pg-complete" role="listbox" aria-label="Operators">
+            @for (s of c.items; track s.name; let i = $index) {
+              <li
+                class="pg-complete__item"
+                role="option"
+                [id]="'pg-complete-' + i"
+                [class.is-active]="i === active()"
+                [attr.aria-selected]="i === active()"
+                (mousedown)="$event.preventDefault(); accept(s)"
+                (mousemove)="active.set(i)"
+              >
+                <code class="pg-complete__name"
+                  >{{ s.name }}<span class="pg-complete__params">({{ s.params }})</span></code
+                >
+                <span class="pg-complete__category">{{ s.category }}</span>
+              </li>
+            }
+          </ul>
+          @if (c.items[active()]; as s) {
+            <p class="pg-complete__summary">{{ s.summary }}</p>
+          }
+        </div>
+      }
+    </div>
+    <p class="muted">
+      Start with <code class="lts-inline-code">from(source)</code> or
+      <code class="lts-inline-code">pipe(source, …)</code>{{ pipeNote() }}. You can use
+      <code class="lts-inline-code">other</code>, <code class="lts-inline-code">signal(…)</code> and
+      every operator. Type <kbd>.</kbd> after a call for operator suggestions, or press
+      <kbd>Ctrl</kbd>+<kbd>Space</kbd>. "Add operator" inserts a new line after the cursor.
+    </p>
+  </section>
+
+  @if (stopped()) {
+    <div class="lts-note lts-note--error pg-stopped">
+      <strong>Stopped:</strong>
+      <span>the code did not finish within 1.5 seconds. Check for a loop that never ends.</span>
+    </div>
+  }
+
+  <section class="pg-states" aria-labelledby="pg-states">
+    <div class="pg-panel__head">
+      <h2 class="t-h3" id="pg-states">Every step</h2>
+      <div class="actions">
+        <button class="lts-button" type="button" (click)="change()">Change one item</button>
+        <button class="lts-button" type="button" (click)="copy('link')">
+          {{ copied() === 'link' ? 'Link copied' : 'Copy link' }}
+        </button>
+        <button class="lts-button lts-button--primary" type="button" (click)="copy('code')">
+          {{ copied() === 'code' ? 'Copied' : 'Copy code' }}
+        </button>
+      </div>
+    </div>
+    <ol class="pg-steps">
+      @for (step of run().steps; track $index) {
+        <li class="pg-step">
+          <div class="pg-step__head">
+            <code class="pg-step__label">{{ step.label }}</code>
+            @if (step.ok) {
+              <span class="lts-diagram__label">{{ describe(step.value) }}</span>
+              @if (step.changed === true) {
+                <span class="lts-chip lts-chip--signal">new result</span>
+              } @else if (step.changed === false) {
+                <span class="lts-chip">cached, unchanged</span>
+              }
+            }
+          </div>
+          @if (step.ok) {
+            <pre class="lts-code pg-step__value"><code>{{ format(step.value) }}</code></pre>
+          } @else {
+            <div class="lts-note lts-note--error" [class.pg-skipped]="step.cause === 'earlier'">
+              <span>{{ step.error }}</span>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+    @if (run().error; as e) {
+      <div class="lts-note lts-note--error pg-error">
+        <span>{{ e }}</span>
+      </div>
+    }
+    @if (changedSource(); as s) {
+      <p class="muted">
+        <strong>Change one item</strong> replaced the first item (for a Map or object, the first
+        value) with a changed copy. A step marked
+        <span class="lts-chip lts-chip--signal">new result</span> produced a different result; a
+        step marked <span class="lts-chip">cached, unchanged</span> recomputed to the same result,
+        so the steps after it did not run again. <code class="lts-inline-code">source</code> now:
+      </p>
+      <pre class="lts-code"><code>{{ s }}</code></pre>
+    } @else {
+      <p class="muted">
+        <strong>Change one item</strong> replaces the first item (for a Map or object, the first
+        value) with a changed copy and shows which steps produce a new result.
+      </p>
+    }
+  </section>
+</article>

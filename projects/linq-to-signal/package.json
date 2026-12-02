@@ -1,0 +1,31 @@
+{
+  "name": "linq-to-signal",
+  "version": "1.0.0",
+  "description": "LINQ-style, chainable, lazy query operators for Angular signals.",
+  "keywords": [
+    "angular",
+    "signals",
+    "linq",
+    "computed",
+    "query",
+    "collections",
+    "reactive"
+  ],
+  "license": "MIT",
+  "author": "Oleksandr Sokolenko",
+  "homepage": "https://lofewilter.github.io/linq-to-signal/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LofeWilter/linq-to-signal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LofeWilter/linq-to-signal/issues"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=20.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}
