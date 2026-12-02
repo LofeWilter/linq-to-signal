@@ -3,10 +3,20 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0]
 
 ### Added
 
+- `from(source, { keepPrevious: true })` and `from(source, pick, { keepPrevious: true })`: while a resource source loads new parameters, the query keeps the elements it last returned instead of reading `[]`, and `hasValue()` stays `true`. `isLoading()` is `true` meanwhile; a failed request still reads `[]`. No effect on sources without a loading state. New public type `FromOptions`.
+
+## [1.0.0] - 2026-12-02
+
+### Added
+
+- `querySignal()`: writable array state with every query method, plus `push`. New public types `WritableQuery<T>` and `QuerySignalOptions`.
+- `from()` accepts a `Map`, a `Set` or a plain object (as `{ key, value }` entries), plain values, and `from(source, pick)` to query an array inside a source's value.
+- `isLoading()`, `error()` and `hasValue()` on every query and single value from `from()`, from the resources behind it. New public types `QueryStatus` and `QueryValue<T>`.
+- `toRecord`: a plain object by key (LINQ `ToDictionary`); throws on a duplicate key.
 - Core: `from` (fluent API; also accepts a resource or a signal holding `undefined` / `null`, read as `[]` while there is no value or in the error state; new public types `ResourceLike<T>` and `QuerySource<T>`), `pipe` (pipeable API), `createArrayOperator`, `createScalarOperator`, `unwrap`, `shallowArrayEqual` (with optional `itemEqual`), `defaultCompare`, `asc`, `desc`.
 - Operators: `where`, `select`, `selectMany`, `take`, `skip`, `takeWhile`, `skipWhile`, `firstOrDefault`, `lastOrDefault`, `any`, `all`, `contains`, `count`, `sum`, `min`, `max`, `average`, `aggregate`, `distinct`, `distinctBy`, `orderBy`, `orderByDescending`, `thenBy`, `thenByDescending`, `sortBy`, `groupBy`, `concat`, `union`, `intersect`, `except`, `zip`, `join`.
 - `sum`, `min`, `max` and `average` behave like .NET's `Nullable<T>` overloads: `null` / `undefined` are skipped, no values gives `0` (`sum`) or `undefined`. `min` returns `NaN` if any value is `NaN`; `max` ignores `NaN` unless every value is `NaN`. Other non-number values throw a `TypeError`.

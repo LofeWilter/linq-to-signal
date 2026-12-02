@@ -157,6 +157,17 @@ export class TaskList {
       <p>{{ title }}</p>
     }
 
+    <!-- Keep the last page while the next one loads -->
+    @if (!pageTasks.hasValue()) {
+      <p>Loading…</p>
+    } @else {
+      <ul [class.dimmed]="pageTasks.isLoading()">
+        @for (t of pageTasks(); track t.id) {
+          <li>{{ t.title }}</li>
+        }
+      </ul>
+    }
+
     <!-- One view model -->
     @let v = view();
     <p>{{ v.count }} tasks, {{ v.counts.open ?? 0 }} open</p>
@@ -213,6 +224,9 @@ export class TaskBoard {
     this.response.hasValue() ? this.response.value().total : 0,
   );
   readonly titles = from(this.response, (r) => r.items).select((t) => t.title);
+
+  // Keep the last page while the next one loads
+  readonly pageTasks = from(this.response, (r) => r.items, { keepPrevious: true });
 
   // In a service
   readonly store = inject(TaskStore);

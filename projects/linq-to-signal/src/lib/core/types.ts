@@ -46,6 +46,20 @@ export type QueryValue<T> = Signal<T> & QueryStatus;
  */
 export type SourceOf<X> = X | Signal<X | null | undefined> | ResourceLike<X | null | undefined>;
 
+/** Options for `from()`. */
+export interface FromOptions {
+  /**
+   * While a resource source loads (for example after its parameters change), keep the last
+   * elements instead of reading as empty, and keep `hasValue()` `true`. `isLoading()` still
+   * tells you that new data is on the way. A failed request still reads as empty. Has no effect
+   * on sources without a loading state.
+   *
+   * Like `isLoading()`, this is not part of LINQ: it exists because a resource drops its value
+   * while it loads new parameters.
+   */
+  readonly keepPrevious?: boolean;
+}
+
 /** What `from()` accepts for arrays: a plain array is a constant. */
 export type QuerySource<T> = SourceOf<readonly T[]>;
 

@@ -1,6 +1,6 @@
 {
   "name": "linq-to-signal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "LINQ-style, chainable, lazy query operators for Angular signals.",
   "keywords": [
     "angular",

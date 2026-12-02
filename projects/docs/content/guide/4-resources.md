@@ -31,6 +31,8 @@ When `userId` changes, `httpResource` sends one new request and the query re-run
 
 The query never throws because of the resource: reading `value()` in the error state throws, so `from()` checks `hasValue()` first.
 
+When new parameters load, the list goes empty until the response arrives. To keep showing the last list instead, see [Keep the last list while new parameters load](guide/resources#keep-the-last-list-while-new-parameters-load).
+
 ## Loading and errors on the query
 
 The query reads `[]` while the resource loads, before the first load and when the request fails, so the array alone cannot tell "no todos" from "still loading" or "failed". The query therefore also carries the resource's status: `isLoading()`, `error()` and `hasValue()`, on every step of the chain and on single values such as `count()`.
@@ -82,6 +84,51 @@ Without `pick`, `from(this.page)` queries the response object itself, like any p
 
 For the total next to the list, and loading and error states in the template, see [Using queries](guide/usage#a-response-with-items-and-a-total).
 
+### Keep the last list while new parameters load
+
+When `userId` changes, the resource drops its old value until the new response arrives, so the query reads `[]` in between. With `keepPrevious`, the query keeps the list it last showed until the new one is there:
+
+```ts
+readonly todos = httpResource<Todo[]>(() => `/api/users/${this.userId()}/todos`);
+readonly open = from(this.todos, { keepPrevious: true }).where((t) => !t.completed);
+
+// with pick
+readonly items = from(this.page, (p) => p.items, { keepPrevious: true });
+```
+
+Every step after `from()` keeps its result too, so `count()` or `groupBy` do not drop to 0 and back. `isLoading()` is `true` the whole time, and `hasValue()` stays `true` once a list has been shown. That lets the template show a full spinner on the first load only, and dim the list on later loads:
+
+```html
+@if (!open.hasValue()) {
+  <app-spinner />
+} @else {
+  <ul [class.dimmed]="open.isLoading()">
+    @for (t of open(); track t.id) {
+      <li>{{ t.title }}</li>
+    }
+  </ul>
+}
+```
+
+What the user sees when `userId` changes:
+
+| Template                                       | Without `keepPrevious`                                      | With `keepPrevious`                               |
+| ---------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------- |
+| Checks `isLoading()` first                     | Spinner, then the new list                                  | Spinner, then the new list (the same)             |
+| Shows the list while loading                   | The list empties, then the new list appears                 | The old list stays, then swaps to the new one     |
+| `hasValue()` spinner and `isLoading()` dimming | Full spinner on every change, as `hasValue()` turns `false` | Full spinner on the first load only, then dimming |
+
+So the template decides the UI: check `isLoading()` first for a loader on every load, or use the option to keep the list in place while it refreshes.
+
+- **A failed request** still reads as `[]`, with `error()` set, so the old list never shows next to an error about the new one. The next load after an error starts from `[]` again.
+- **`reload()`** keeps the list with or without the option, since the resource keeps its value then.
+- **A `defaultValue`** is not shown while new parameters load: the last list is. With a default, the resource's `hasValue()` is `true` from the start, so `!open.hasValue()` never shows the first-load spinner: check `open.isLoading() && open().length === 0` instead.
+- **Sources without a loading state** (a plain array, a signal, a `querySignal`) are not affected.
+
+The option is off by default because the kept list belongs to the previous parameters. That is what you want for a search, a filter or a page, and not for "open customer 42", where the previous customer's data must not show under the new name.
+
+**Why this is on `from()`, when it is not LINQ.** Like `isLoading()`, it describes how the source is read, not a step of the query, so it sits where the source is named and does not add a method to every query.
+
 ### Create the resource in an injection context
 
 A resource must be created where `inject()` works: a field initializer or the constructor. `from()` itself needs no injection context. Never create a resource or a query inside a method, a `computed` or a template: each call sends a new request and builds a new chain.
@@ -90,28 +137,13 @@ You can write the resource inline, `from(httpResource<Todo[]>(() => url))`, in a
 
 ### Default values
 
-With `defaultValue`, the resource reads the default instead of `undefined` while it loads, so the query shows the default then. In the error state `hasValue()` is `false` and the query still reads `[]`.
+With `defaultValue`, the resource reads the default instead of `undefined` while it loads, so the query shows the default then (or the last list, with `keepPrevious`). In the error state `hasValue()` is `false` and the query still reads `[]`.
 
 ### Streaming resources
 
 A resource with a `stream` loader, or an `rxResource` whose observable emits several times, updates its value on every emission. The query re-runs once per emission.
 
 ## Known restrictions
-
-### The list empties while new parameters load
-
-When `userId` changes, the resource drops its old value until the new response arrives, so the list goes empty and comes back. To keep showing the last loaded list, put a `linkedSignal` between the resource and the query:
-
-```ts
-readonly lastTodos = linkedSignal<Todo[] | undefined, Todo[]>({
-  source: () => (this.todos.hasValue() ? this.todos.value() : undefined),
-  computation: (next, previous) => next ?? previous?.value ?? [],
-});
-
-readonly open = from(this.lastTodos).where((t) => !t.completed);
-```
-
-Show `todos.isLoading()` as an overlay or a subtle indicator, so the user knows the list is about to change.
 
 ### reload() re-runs the whole chain
 

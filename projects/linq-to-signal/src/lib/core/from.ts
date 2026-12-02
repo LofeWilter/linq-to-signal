@@ -10,6 +10,7 @@ import type {
   ArrayOperator,
   Comparer,
   EqualityComparer,
+  FromOptions,
   Grouping,
   KeySelector,
   KeyValue,
@@ -804,6 +805,12 @@ const EMPTY: readonly never[] = Object.freeze([]);
  * as the `items` of a `{ items, total }` response. `pick` runs only when there is a value, so the
  * loading and error states still read as empty, and it may return `undefined` / `null` too.
  *
+ * With `{ keepPrevious: true }`, a query over a resource keeps the elements it last returned
+ * while the resource loads, instead of reading as empty until the new value arrives. `isLoading()` is
+ * `true` meanwhile, and `hasValue()` stays `true` once a value has been read. A failed request
+ * still reads as empty. Without a loading state (a plain array or signal), the option does
+ * nothing.
+ *
  * The source is wrapped in a new `computed`, so methods are attached to a signal this library
  * owns, never to the caller's signal. To create array state and query it in one step, use
  * `querySignal()`.
@@ -815,17 +822,26 @@ const EMPTY: readonly never[] = Object.freeze([]);
  * readonly expensive = from(this.prices).where((e) => e.value > 10).select((e) => e.key);
  * readonly page = httpResource<{ items: Todo[]; total: number }>(() => '/api/todos');
  * readonly titles = from(this.page, (p) => p.items).select((t) => t.title);
+ * readonly shown = from(this.todos, { keepPrevious: true }).where((t) => !t.completed);
  */
-export function from<T>(source: QuerySource<T> | SetSource<T>): Query<T>;
-export function from<K, V>(source: MapSource<K, V>): Query<KeyValue<K, V>>;
+export function from<T>(source: QuerySource<T> | SetSource<T>, options?: FromOptions): Query<T>;
+export function from<K, V>(source: MapSource<K, V>, options?: FromOptions): Query<KeyValue<K, V>>;
 export function from<R extends Readonly<Record<string, unknown>>>(
   source: RecordSource<R>,
+  options?: FromOptions,
 ): Query<RecordEntry<R>>;
 export function from<V, T>(
   source: SourceOf<V>,
   pick: (value: V) => readonly T[] | null | undefined,
+  options?: FromOptions,
 ): Query<T>;
-export function from(source: unknown, pick?: (value: unknown) => unknown): Query<unknown> {
+export function from(
+  source: unknown,
+  pickOrOptions?: ((value: unknown) => unknown) | FromOptions,
+  maybeOptions?: FromOptions,
+): Query<unknown> {
+  const pick = typeof pickOrOptions === 'function' ? pickOrOptions : undefined;
+  const options = typeof pickOrOptions === 'function' ? maybeOptions : pickOrOptions;
   const value: () => unknown = isSignal(source)
     ? source
     : isResource(source)
@@ -843,9 +859,38 @@ export function from(source: unknown, pick?: (value: unknown) => unknown): Query
     : isResource(source)
       ? resourceStatus(source)
       : readyStatus();
+  if (options?.keepPrevious && status !== readyStatus()) return keepPrevious(read, toItems, status);
   return toQuery(
     computed(() => toItems(read()), { equal: shallowArrayEqual, debugName: 'from' }),
     status,
+  );
+}
+
+/**
+ * `from()` with `keepPrevious`: while the source loads, the query keeps the elements it last
+ * read with a value, and `hasValue()` stays `true`. Without a value read yet (the first load, or
+ * a load after an error), it reads the source as usual.
+ */
+function keepPrevious(
+  read: () => unknown,
+  toItems: (value: unknown) => readonly unknown[],
+  status: QueryStatus,
+): Query<unknown> {
+  let last: readonly unknown[] | undefined;
+  const state = computed(() => {
+    if (last && status.isLoading()) return { items: last, kept: true };
+    const items = toItems(read());
+    // Remember only what was read with a value, so a load after an error does not bring it back.
+    last = status.isLoading() || !status.hasValue() ? undefined : items;
+    return { items, kept: false };
+  });
+  return toQuery(
+    computed(() => state().items, { equal: shallowArrayEqual, debugName: 'from' }),
+    {
+      isLoading: status.isLoading,
+      error: status.error,
+      hasValue: computed(() => state().kept || status.hasValue()),
+    },
   );
 }
 

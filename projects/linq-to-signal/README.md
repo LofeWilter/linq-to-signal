@@ -14,7 +14,7 @@ Requires `@angular/core` 20 or newer.
 
 <!-- size:start -->
 
-About 4.4 KB brotli for the whole library (14.7 KB minified); the pipeable operators are tree-shakable.
+About 4.5 KB brotli for the whole library (15.1 KB minified); the pipeable operators are tree-shakable.
 <!-- size:end -->
 
 ## Quick start
@@ -130,6 +130,8 @@ The query also carries the resources' status, so a service can expose just the q
 @else if (open.error()) { <p>Could not load.</p> }
 @else { @for (t of open(); track t.id) { … } @empty { <p>No open todos.</p> } }
 ```
+
+When new parameters load, the resource drops its value, so the list empties until the response arrives. `from(this.todos, { keepPrevious: true })` keeps the last list meanwhile, with `isLoading()` `true` and `hasValue()` still `true`.
 
 ## Custom operators
 

@@ -341,6 +341,26 @@ readonly titles = from(this.response, (r) => r.items).select((t) => t.title);
 }
 ```
 
+When the page changes, the resource drops the old response until the new one arrives, so the list empties in between. To keep the last page on screen, dimmed, while the next one loads, pass `keepPrevious`:
+
+```ts
+readonly pageTasks = from(this.response, (r) => r.items, { keepPrevious: true });
+```
+
+```html
+@if (!pageTasks.hasValue()) {
+  <p>Loading…</p>
+} @else {
+  <ul [class.dimmed]="pageTasks.isLoading()">
+    @for (t of pageTasks(); track t.id) {
+      <li>{{ t.title }}</li>
+    }
+  </ul>
+}
+```
+
+`hasValue()` is `false` only before the first page arrives, so the full loader shows once. [Keep the last list while new parameters load](guide/resources#keep-the-last-list-while-new-parameters-load) explains when to use it.
+
 ### One view model
 
 To read several results under one name, combine them in a `computed` and give it a name with `@let`:

@@ -87,8 +87,8 @@ readonly top = pipe(this.people, where((p) => p.active), select((p) => p.name), 
 
 | What your app imports                     | Minified | gzip   | brotli     |
 | ----------------------------------------- | -------- | ------ | ---------- |
-| Everything (`export *`)                   | 14.7 KB  | 4.8 KB | **4.4 KB** |
-| `from()` fluent API, any use              | 13.6 KB  | 4.4 KB | **3.9 KB** |
+| Everything (`export *`)                   | 15.1 KB  | 4.9 KB | **4.5 KB** |
+| `from()` fluent API, any use              | 14.0 KB  | 4.5 KB | **4.1 KB** |
 | `pipe()` with 8 common operators          | 3.5 KB   | 1.5 KB | **1.3 KB** |
 | `pipe()` with `where` + `select` + `take` | 0.8 KB   | 0.4 KB | **0.3 KB** |
 
