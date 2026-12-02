@@ -1,11 +1,23 @@
 name: Docs site
 
 # Builds the docs site and deploys it to GitHub Pages.
-# Manual only for now: run it from the Actions tab ("Run workflow").
-# To deploy on every push to main later, add `push: { branches: [main] }` under `on`.
+# Runs on every push to main that changes something the site is built from
+# (the docs app, the library's source and JSDoc, the content scripts, dependencies).
+# To redeploy without a change, run it from the Actions tab ("Run workflow").
 # One-time setup: Settings -> Pages -> Source: "GitHub Actions".
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/**'
+      - 'scripts/**'
+      - 'angular.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - 'tsconfig.json'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
