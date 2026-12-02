@@ -122,7 +122,7 @@ So the template decides the UI: check `isLoading()` first for a loader on every 
 
 - **A failed request** still reads as `[]`, with `error()` set, so the old list never shows next to an error about the new one. The next load after an error starts from `[]` again.
 - **`reload()`** keeps the list with or without the option, since the resource keeps its value then.
-- **A `defaultValue`** is not shown while new parameters load: the last list is. With a default, the resource's `hasValue()` is `true` from the start, so `!open.hasValue()` never shows the first-load spinner: check `open.isLoading() && open().length === 0` instead.
+- **A `defaultValue`** is not shown while new parameters load: the last list is.
 - **Sources without a loading state** (a plain array, a signal, a `querySignal`) are not affected.
 
 The option is off by default because the kept list belongs to the previous parameters. That is what you want for a search, a filter or a page, and not for "open customer 42", where the previous customer's data must not show under the new name.
