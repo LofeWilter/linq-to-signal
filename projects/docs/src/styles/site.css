@@ -538,15 +538,8 @@ h3 {
   padding-block: var(--space-6) var(--space-8);
 }
 .hero__title {
-  margin: 0 0 var(--space-4);
-  max-width: 14ch;
-}
-.hero__lead {
-  max-width: 60ch;
   margin: 0 0 var(--space-6);
-  color: var(--ink-muted);
-  font-size: 18px;
-  line-height: 28px;
+  max-width: 14ch;
 }
 .compare {
   display: grid;
