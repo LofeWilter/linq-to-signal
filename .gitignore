@@ -1,0 +1,23 @@
+node_modules/
+dist/
+out-tsc/
+coverage/
+*.tgz
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+npm-debug.log*
+
+# Internal docs and tool folders (kept locally, not published)
+docs/IDEA.md
+docs/PUBLISHING.md
+.junie/
+.claude/
+docs/DOCS-SITE.md
+docs/design/
+
+# Docs site: generated content and build output
+projects/docs/src/generated/
+.angular/

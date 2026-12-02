@@ -1,0 +1,377 @@
+/* Synced from the linq-to-signal Design System (components/bundle.css). Fonts load from index.html. */
+
+/* linq-to-signal docs components. Every value comes from tokens.css; class names start with lts-. */
+
+.lts-root {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Chip ------------------------------------------------------------------------------------ */
+.lts-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font: 500 12px/18px var(--font-sans);
+  color: var(--ink-muted);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.lts-chip--same {
+  color: var(--same);
+  background: var(--same-soft);
+  border-color: transparent;
+}
+.lts-chip--differ {
+  color: var(--differ);
+  background: var(--differ-soft);
+  border-color: transparent;
+}
+.lts-chip--signal {
+  color: var(--signal);
+  background: var(--signal-soft);
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.lts-chip code {
+  font: inherit;
+  font-family: var(--font-mono);
+}
+
+/* Button ---------------------------------------------------------------------------------- */
+.lts-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 14px/20px var(--font-sans);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.lts-button:hover {
+  border-color: var(--accent);
+}
+.lts-button--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.lts-button--primary:hover {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+.lts-button--icon {
+  min-width: 36px;
+  padding: 0;
+  font: 600 18px/1 var(--font-sans);
+}
+.lts-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.lts-button:focus-visible,
+.lts-item:focus-visible,
+.lts-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lts-link {
+  color: var(--accent-ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+.lts-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Code ------------------------------------------------------------------------------------ */
+.lts-code {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: 400 13px/20px var(--font-mono);
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.lts-inline-code {
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font: 400 0.9em var(--font-mono);
+}
+.tk-kw {
+  color: var(--code-keyword);
+}
+.tk-fn {
+  color: var(--code-function);
+}
+.tk-str {
+  color: var(--code-string);
+}
+.tk-num {
+  color: var(--code-number);
+}
+.tk-com {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+/* Difference note ------------------------------------------------------------------------- */
+.lts-note {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--differ-soft);
+  color: var(--differ);
+  font: 400 13px/20px var(--font-sans);
+}
+.lts-note strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lts-note code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+.lts-note--error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Diagram item ---------------------------------------------------------------------------- */
+.lts-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition:
+    opacity var(--duration-base),
+    border-color var(--duration-fast);
+}
+.lts-item:hover,
+.lts-item--hot {
+  border-color: var(--accent);
+}
+.lts-item--dropped {
+  opacity: 0.35;
+}
+.lts-item--dropped .lts-item__name {
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-faint);
+}
+.lts-item--changed {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+.lts-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  color: var(--on-item);
+  font: 600 11px/1 var(--font-sans);
+}
+.lts-avatar--1 {
+  background: var(--item-1);
+}
+.lts-avatar--2 {
+  background: var(--item-2);
+}
+.lts-avatar--3 {
+  background: var(--item-3);
+}
+.lts-avatar--4 {
+  background: var(--item-4);
+}
+.lts-avatar--5 {
+  background: var(--item-5);
+}
+.lts-item__name {
+  font: 500 13px/20px var(--font-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lts-item__fields {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font: 400 12px/18px var(--font-mono);
+  white-space: nowrap;
+}
+.lts-field {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.lts-chip-value {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: 400 13px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Group card ------------------------------------------------------------------------------ */
+.lts-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.lts-group__key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 600 12px/18px var(--font-mono);
+}
+.lts-group__count {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.lts-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+}
+
+/* Scalar tile ----------------------------------------------------------------------------- */
+.lts-scalar {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+.lts-scalar__value {
+  font: 700 40px/1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.lts-scalar__type {
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+  font: 400 12px/18px var(--font-mono);
+}
+
+/* Operator card --------------------------------------------------------------------------- */
+.lts-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.lts-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.lts-card__name {
+  margin: 0 var(--space-1) 0 0;
+  font: 600 17px/24px var(--font-mono);
+  letter-spacing: -0.01em;
+}
+.lts-diagram {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  align-items: start;
+  padding-top: var(--space-2);
+}
+.lts-diagram__label {
+  margin-bottom: var(--space-2);
+  color: var(--ink-muted);
+  font: 600 11px/16px var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.lts-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lts-wires path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  opacity: 0.45;
+  transition:
+    opacity var(--duration-base),
+    stroke-width var(--duration-base);
+}
+.lts-wires path.is-hot {
+  opacity: 1;
+  stroke-width: 2.4;
+}
+.lts-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font: 400 13px/20px var(--font-sans);
+}
+
+@media (max-width: 560px) {
+  .lts-diagram {
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  }
+  .lts-item__fields {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lts-button,
+  .lts-item,
+  .lts-wires path {
+    transition: none;
+  }
+}

@@ -1,0 +1,149 @@
+<ng-template #nodeTpl let-n>
+  @if (n.kind === 'item') {
+    <div
+      class="lts-item"
+      tabindex="0"
+      [class.lts-item--dropped]="n.dropped"
+      [class.lts-item--hot]="isHot(n)"
+      [attr.data-node]="n.id"
+      (mouseenter)="enter(n.id)"
+      (mouseleave)="leave()"
+      (focus)="enter(n.id)"
+      (blur)="leave()"
+    >
+      <span [class]="avatar(n)">{{ n.label[0] }}</span>
+      <span class="lts-item__name">{{ n.label }}</span>
+      @if (n.fields.length) {
+        <span class="lts-item__fields">
+          @for (f of n.fields; track f.name; let last = $last) {
+            @if (f.hot) {
+              <span class="lts-field">{{ f.value }}</span>
+            } @else {
+              {{ f.value }}
+            }
+            @if (!last) {
+              ·
+            }
+          }
+        </span>
+      }
+    </div>
+  } @else {
+    <span
+      class="lts-chip-value"
+      tabindex="0"
+      [class.is-dropped]="n.dropped"
+      [class.is-hot]="isHot(n)"
+      [class.is-undefined]="n.label === 'undefined'"
+      [attr.data-node]="n.id"
+      (mouseenter)="enter(n.id)"
+      (mouseleave)="leave()"
+      (focus)="enter(n.id)"
+      (blur)="leave()"
+      >{{ n.label }}</span
+    >
+  }
+</ng-template>
+
+@let m = model();
+<figure class="docs-diagram" #root>
+  <figcaption class="visually-hidden">{{ m.text }}</figcaption>
+  <div class="docs-diagram__col">
+    @for (s of m.sources; track s.name) {
+      <div class="lts-diagram__label">{{ s.name }} · {{ s.nodes.length }}</div>
+      <div class="lts-stack" [class.is-values]="s.nodes[0]?.kind === 'value'">
+        @for (n of s.nodes; track n.id) {
+          <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: n }" />
+        }
+      </div>
+    }
+  </div>
+  <div aria-hidden="true"></div>
+  <div class="docs-diagram__col">
+    <div class="lts-diagram__label">{{ m.resultLabel }}</div>
+    @switch (m.result.kind) {
+      @case ('stack') {
+        @if (m.result.kind === 'stack') {
+          <div class="lts-stack" [class.is-values]="m.result.nodes[0]?.kind === 'value'">
+            @for (n of m.result.nodes; track n.id) {
+              <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: n }" />
+            } @empty {
+              <span class="docs-diagram__empty">[ ]</span>
+            }
+          </div>
+        }
+      }
+      @case ('groups') {
+        @if (m.result.kind === 'groups') {
+          <div class="lts-stack">
+            @for (g of m.result.groups; track g.id) {
+              <div class="lts-group">
+                <div
+                  class="lts-group__key"
+                  [attr.data-node]="g.id"
+                  (mouseenter)="enter(g.id)"
+                  (mouseleave)="leave()"
+                >
+                  @if (g.category) {
+                    <span
+                      class="lts-dot"
+                      [style.background]="'var(--item-' + g.category + ')'"
+                    ></span>
+                  }
+                  {{ g.key }} <span class="lts-group__count">· {{ g.nodes.length }}</span>
+                </div>
+                @for (n of g.nodes; track n.id) {
+                  <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: n }" />
+                } @empty {
+                  <span class="docs-diagram__empty">[ ]</span>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+      @case ('pairs') {
+        @if (m.result.kind === 'pairs') {
+          <div class="lts-stack">
+            @for (p of m.result.pairs; track p.left.id) {
+              <div class="docs-diagram__pair">
+                <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: p.left }" />
+                <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: p.right }" />
+              </div>
+            }
+          </div>
+        }
+      }
+      @case ('entries') {
+        @if (m.result.kind === 'entries') {
+          <div class="lts-stack">
+            @for (e of m.result.entries; track e.node.id) {
+              <div class="docs-diagram__entry">
+                <span class="docs-diagram__key">{{ e.key }}</span>
+                <span class="docs-diagram__arrow" aria-hidden="true">→</span>
+                <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: e.node }" />
+              </div>
+            }
+          </div>
+        }
+      }
+      @case ('scalar') {
+        @if (m.result.kind === 'scalar') {
+          <div class="lts-scalar">
+            @if (m.result.node; as n) {
+              <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: n }" />
+            } @else {
+              <div class="lts-scalar__value">{{ m.result.value }}</div>
+            }
+            <div class="lts-scalar__type">{{ m.result.type }}</div>
+          </div>
+        }
+      }
+    }
+  </div>
+  <svg class="lts-wires" aria-hidden="true">
+    @for (p of paths(); track $index) {
+      <path [attr.d]="p.d" [class.is-hot]="pathHot(p)" />
+    }
+  </svg>
+</figure>
