@@ -128,6 +128,5 @@ linq-to-signal is meant to read like `System.Linq` (.NET 10): same names, and th
 | `Index`                                                                                   | `select((item, i) => ...)`.                                                |
 | `LongCount`                                                                               | `count`.                                                                   |
 | `Range`, `Repeat`, `Empty`                                                                | Plain arrays: `signal([...])`.                                             |
-| `ToDictionary` as a plain object                                                          | `Object.fromEntries(toMap(...)())`.                                        |
 | `Take(Range)`, `ElementAt(Index)`                                                         | `skip` + `take`, `takeLast`, `lastOrDefault`.                              |
 | Overloads taking an `IEqualityComparer` (`Distinct`, `Union`, `GroupBy`, `ToLookup`, ...) | The `*By` operators with a primitive key.                                  |
